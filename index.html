@@ -359,9 +359,11 @@ f.addEventListener('submit',async function(e){
  contactSending=true;var button=f.querySelector('[type=submit]');button.disabled=true;f.setAttribute('aria-busy','true');
  var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},20000);
  try{
-  d.set('form-name','talos-contact');
-  var response=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString(),signal:controller.signal});
-  if(!response.ok)throw Error('Submission rejected');
+  d.delete('form-name');d.delete('website');
+  var payload=Object.fromEntries(d.entries());payload.access_key='9f299ca4-7d75-4941-9961-342fff50aa27';payload.subject='Νέο μήνυμα από το site TALOS';payload.from_name='TALOS Website';
+  var response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+  var result=await response.json().catch(function(){return{}});
+  if(!response.ok||result.success!==true)throw Error('Submission rejected');
   msg.textContent=T('ok');f.reset();
  }catch(error){msg.textContent=T('fail');msg.className='err'}
  finally{clearTimeout(timer);contactSending=false;button.disabled=false;f.removeAttribute('aria-busy')}
